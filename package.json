@@ -1,19 +1,20 @@
 {
   "name": "pos_1",
   "version": "1.0.0",
-  "description": "A new Flutter project.",
-  "main": "index.js",
+  "description": "KBU 식당 POS 결제 서버 (QR/카드/현금)",
+  "main": "app.js",
   "directories": {
     "lib": "lib",
     "test": "test"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",

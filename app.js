@@ -11,8 +11,8 @@ app.use(express.json());
 
 // 요청 로깅
 app.use((req, res, next) => {
+  // 요청 본문에는 비밀번호·카드번호가 들어오므로 로그에 남기지 않습니다.
   console.log(`📨 ${req.method} ${req.url}`);
-  console.log('Body:', req.body);
   next();
 });
 
@@ -35,7 +35,12 @@ function getRestaurant(menuName, amount) {
   return '기타';
 }
 
-const POS_LOGIN_SECRET = 'pos_login_secret';
+// JWT 서명 키는 .env에서 읽습니다. (.env.example 참고)
+const POS_LOGIN_SECRET = process.env.POS_LOGIN_SECRET;
+if (!POS_LOGIN_SECRET) {
+  console.error('환경변수 POS_LOGIN_SECRET이 설정되지 않았습니다. (.env.example을 복사해 .env를 만드세요)');
+  process.exit(1);
+}
 
 // 1. POS 운영자 로그인
 app.post('/login', async (req, res) => {
@@ -241,7 +246,7 @@ app.post('/manual_pay', async (req, res) => {
   }
   method = method.toLowerCase();
   if (!['card', 'cash'].includes(method)) {
-    return res.status(400).json({ success: false, message: '결제방식은 card 또는 cash만 가능합니다.' });ㅁ
+    return res.status(400).json({ success: false, message: '결제방식은 card 또는 cash만 가능합니다.' });
   }
   if (method === 'card' && (!cardNumber || !/^\d{16}$/.test(cardNumber))) {
     return res.status(400).json({ success: false, message: '카드번호는 16자리 숫자여야 합니다.' });
@@ -276,9 +281,3 @@ setInterval(async () => {
     console.error('QR 토큰 삭제 중 오류:', error);
   }
 }, 300000); // 5분마다 실행 (300000ms)
-
-bcrypt.hash('pos21234', 10, (err, hash) => {
-  if (err) throw err;
-  console.log(hash);
-});
-
